@@ -1,0 +1,25 @@
+{
+  "zebrastogglesneak.key.toggle.sneak": "Sneak function enable/disable",
+  "zebrastogglesneak.key.toggle.sprint": "Sprint function enable/disable",
+  "zebrastogglesneak.key.categories": "Zebra's Toggle Sneak&Sprint",
+  "text.autoconfig.zebrastogglesneak.title": "Zebra's Toggle Sneak&Sprint Settings",
+  "text.autoconfig.zebrastogglesneak.option.toggleSneak": "Sneak function enabled",
+  "text.autoconfig.zebrastogglesneak.option.toggleSneak.@Tooltip": "Will the sneak toggle function be enabled on startup?",
+  "text.autoconfig.zebrastogglesneak.option.toggleSprint": "Sprint function enabled",
+  "text.autoconfig.zebrastogglesneak.option.toggleSprint.@Tooltip": "Will the sprint toggle function be enabled on startup?",
+  "zebrastogglesneak.config.panel.flyboost": "Fly boost function enabled",
+  "zebrastogglesneak.config.panel.flyboost.tooltip": "Fly boost activated by sprint key in creative mode",
+  "zebrastogglesneak.config.panel.flyboostfactor": "Fly boost multiplier",
+  "zebrastogglesneak.config.panel.flyboostfactor.tooltip": "Speed multiplier for fly boost",
+  "text.autoconfig.zebrastogglesneak.option.keyHoldTicks": "Key hold time",
+  "text.autoconfig.zebrastogglesneak.option.keyHoldTicks.@Tooltip": "Minimum key hold time in ticks to prevent toggle",
+  "text.autoconfig.zebrastogglesneak.option.statusDisplay": "Display status style",
+  "text.autoconfig.zebrastogglesneak.option.statusDisplay.@Tooltip": "How to display the current status of the toggle function",
+  "text.autoconfig.zebrastogglesneak.option.hPos": "Horizontal Pos",
+  "text.autoconfig.zebrastogglesneak.option.hPos.@Tooltip": "Horizontal position of onscreen display",
+  "text.autoconfig.zebrastogglesneak.option.vPos": "Vertical Pos",
+  "text.autoconfig.zebrastogglesneak.option.vPos.@Tooltip": "Vertical position of onscreen display",
+  "zebrastogglesneak.display.label.sneak": "sneak",
+  "zebrastogglesneak.display.label.sprint": "sprint"
+}
+

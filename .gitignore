@@ -1,33 +1,43 @@
-## gradle
-/.gradle
-/build
+# gradle
 
-## ForgeGradle
-/run
+.gradle/
+build/
+out/
+classes/
+
+# fabric
+
+run/
 
 ## eclipse
-/.settings
-/.metadata
-/.classpath
-/.project
-/bin
-/eclipse
+
+.settings/
+.metadata/
+.classpath/
+.project/
+bin/
+eclipse/
+*.launch
 
 ## intellij
-/out
-/.idea
-/*.iml
-/*.ipr
-/*.iws
+
+out/
+.idea
+*.iml
+*.ipr
+*.iws
 
 ## custom
-/release
-/run
 
-# some IDE things
-.project
+/release
+
+# vscode
+
+.settings/
+.vscode/
+bin/
 .classpath
-*.launch
+.project
 
 # all compiled code
 *.class
@@ -36,10 +46,15 @@
 .mtj.tmp/
 
 # Package Files #
+
 *.jar
 !gradle-wrapper.jar
 *.war
 *.ear
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
+# java
+
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr

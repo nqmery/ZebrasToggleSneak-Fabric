@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "zebrastogglesneak",
+	"version": "${version}",
+	"name": "Zebra's Toggle Sneak&Sprint",
+	"description": "Sneak and sprint keys behave as if they can be locked into the pressed state and unlocked by pressing them again.\n The toggle function can be enabled/disabled ingame by pressing other configurable keys. Have a look into the Controls section.\n Some extras:\n  + No toggle if key is pressed longer than key hold time\n  + Setting key hold time to 0 ticks will disable hold function\n  + No sneak toggle if dismounting or flying\n  + Flying speed can be boosted in creative mode by hitting the sprint key.\n \n A tip from BlauesZebra: Have a look at Shotbow's Minecraft servers at us.shotbow.net and eu.shotbow.net.\n You'll find this mod useful in all the great game modes there like Annihilation, MTA or MineZ\n See you at Shotbow soon!",
+	"authors": [
+		"blaueszebra","Name"
+	],
+	"contact": {
+		"homepage": "https://shotbow.net/forum/threads/342553/#post-2752639",
+		"sources": "https://github.com/nqmery/ZebrasToggleSneak-Fabric"
+	},
+	"license": "GPL-2.0",
+	"environment": "*",
+	"entrypoints": {
+		"client": [
+			"eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak"
+		],
+		"modmenu": [
+			"eu.sajuk.tsdev.zebrastogglesneak.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"zebrastogglesneak.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.15.11",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

@@ -1,107 +1,85 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        jcenter()
-        maven {
-      		url "https://plugins.gradle.org/m2/"
-    	}
-        maven {
-            name = 'forge'
-            url = 'http://files.minecraftforge.net/maven'
-        }
-        maven {
-            name = 'sonatype'
-            url = 'https://oss.sonatype.org/content/repositories/snapshots/'
-        }
-    }
-    dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.2-SNAPSHOT'
-    }
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'maven-publish'
 }
 
-apply plugin: 'net.minecraftforge.gradle.forge'
+version = project.mod_version
+group = project.maven_group
 
-compileJava.options.encoding = 'UTF-8'
-compileJava.sourceCompatibility = '1.7'
-compileJava.targetCompatibility = '1.7'
+base {
+	archivesName = project.archives_base_name
+}
 
-group = project.group_name
-version = project.mod_version + "." + project.mod_revision
-archivesBaseName = "${project.mod_id}-${project.minecraft_version}"
-
-minecraft {
-    version = project.minecraft_version + "-" + project.forge_version
-	mappings = project.mappings_version
-	if (file('../multiProjectDir').exists()) {
-		runDir = "../multiProjectDir"
-	} else {
-		runDir = "eclipse"
-	}
-    replace '@MOD_ID@', project.mod_id
-    replace '@MOD_NAME@', project.mod_name
-    replace '@MOD_VERSION@', project.version
-    replace '@MINECRAFT_VERSION@', project.minecraft_version
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+	maven { url "https://maven.shedaniel.me/" }
+	maven { url "https://maven.terraformersmc.com/releases/" }
 }
 
 dependencies {
-    // you may put jars on which you depend on in ./libs
-    // or you may define them like so..
-    //compile "some.group:artifact:version:classifier"
-    //compile "some.group:artifact:version"
-      
-    // real examples
-    //compile 'com.mod-buildcraft:buildcraft:6.0.8:dev'  // adds buildcraft to the dev env
-    //compile 'com.googlecode.efficient-java-matrix-library:ejml:0.24' // adds ejml to the dev env
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // for more info...
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
-
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	modApi("me.shedaniel.cloth:cloth-config-fabric:11.1.118") {
+		exclude(group: "net.fabricmc.fabric-api")
+	}
+	modApi "com.terraformersmc:modmenu:7.2.2"
+	modImplementation "me.shedaniel.cloth:cloth-config-fabric:11.1.118"
+	modImplementation "com.terraformersmc:modmenu:7.2.2"
 }
 
 processResources {
-    // force replacements if input changes
-    inputs.property "version", project.mod_version
-    inputs.property "mcversion", project.minecraft_version
-	inputs.property "revision", project.mod_revision
-    inputs.property "forgeversion", project.forge_version
-    
-    // replace stuff in the files we want.
-    from(sourceSets.main.resources.srcDirs) {
-        include '**/*.info'
-        include '**/*.properties'
-        include '**/*.json'
+	inputs.property "version", project.version
 
-        // replaces
-        expand ([
-            'mod_version': project.version,
-            'mod_featureversion': project.mod_version,
-            'mod_revision': project.mod_revision,
-            'forge_version': project.forge_version,
-            'minecraft_version': project.minecraft_version,
-            'mod_id': project.mod_id,
-            'mod_name': project.mod_name,
-        ])
-    }
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
 
-    // copy everything else that we didn't do before
-    from(sourceSets.main.resources.srcDirs) {
-        exclude '**/*.info'
-        exclude '**/*.properties'
-        exclude '**/*.json'
-    }
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 17
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
 }
 
 jar {
-    from('src/main/java') { include 'assets/**' }
+	inputs.property "archivesName", project.base.archivesName
+
+	from("LICENSE") {
+		rename { "${it}_${inputs.properties.archivesName}"}
+	}
 }
 
-sourceJar {
-    appendix = 'src'
-	classifier = ''
-}
+// configure the maven publication
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
 
-artifacts {
-    archives sourceJar
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
+	}
 }
-

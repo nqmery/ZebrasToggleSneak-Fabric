@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "eu.sajuk.tsdev.zebrastogglesneak.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+	],
+	"client": [
+		"KeyInputMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
