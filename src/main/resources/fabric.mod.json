@@ -25,10 +25,12 @@
 		"zebrastogglesneak.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.15.11",
-		"minecraft": "~1.20.1",
+		"fabricloader": ">=0.18.2",
+		"minecraft": "~1.19.4",
 		"java": ">=17",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"modmenu": "*",
+		"cloth-config2": "*"
 	},
 	"suggests": {
 		"another-mod": "*"
