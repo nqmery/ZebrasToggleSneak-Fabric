@@ -1,7 +1,5 @@
 package eu.sajuk.tsdev.zebrastogglesneak;
 
-import  eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak;
-
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
@@ -20,7 +18,7 @@ public class ModConfig implements ConfigData {
     public ZebrasToggleSneak.displayMode statusDisplay = ZebrasToggleSneak.displayMode.color_coded;
     @ConfigEntry.Gui.Tooltip
     public int keyHoldTicks = 7;
-    
+
     @ConfigEntry.Gui.Tooltip
     public boolean toggleSneak = true;
     @ConfigEntry.Gui.Tooltip

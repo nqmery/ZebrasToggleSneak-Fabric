@@ -14,10 +14,6 @@ import org.slf4j.LoggerFactory;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 
-import eu.sajuk.tsdev.zebrastogglesneak.ModConfig;
-
-import java.util.Objects;
-
 public class ZebrasToggleSneak implements ClientModInitializer {
 	public static final String MOD_ID = "zebrastogglesneak";
 
@@ -29,8 +25,8 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 	private static ModConfig config;
 	//enum
 	public enum displayMode{
-		no_display,
-		color_coded,
+		no_display, //nothing is displayed
+		color_coded, //color rect
 		text_only
 	}
 	public enum horizontal{
@@ -47,7 +43,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 		toggle,
 		hold,
 		disabled,
-		unbound
+		unbound //when unbound toggle behavior
 	}
 
 	//variables
@@ -73,50 +69,52 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 
 		AutoConfig.register(ModConfig.class, GsonConfigSerializer::new);
 		config = AutoConfig.getConfigHolder(ModConfig.class).getConfig();
-		//debug
-		//guiDrawer.setDrawPosition(horizontal.left, vertical.bottom);
-		//guiDrawer.computeDrawPos();
+
 		KeyEvents.register();
 		guiDrawer.init(this);
-		registerScreenCallbacks();
+		registerCallbacks();
+		applyConfig();
 		LOGGER.info("initialized.");
 
 
 	}
 
 
-	public void registerScreenCallbacks() {
+	public void registerCallbacks() {
+		//Process when a screen is initialized
 		ScreenEvents.AFTER_INIT.register((MinecraftClient client, Screen screen, int scaledWidth, int scaledHeight) -> {
-			// 画面が読み込まれた直後に呼ばれる
-			Logger logger = LoggerFactory.getLogger("zebrastogglesneak");
-			logger.info("Screen initialized: " + screen.getClass().getSimpleName());
+			//LOGGER.info("Screen initialized: " + screen.getClass().getSimpleName());
 
 			guiDrawer.setDrawPosition(hPos, vPos);
 			if (statusDisplay == displayMode.color_coded) {
 				guiDrawer.computeDrawPos();
 			}
-			// 特定の画面だけ処理する例
-			// if (screen instanceof ExampleScreen) { ... }
-			//DownloadingTerrainScreenの表示時に強制的に座標計算
+			//Recompute draw position in DownloadingTerrainScreen
 			if (screen instanceof DownloadingTerrainScreen) {
 				guiDrawer.forceComputeDrawPos();
-				//バニラのトグル設定を無効化
 				disableVanillaToggleSettings();
 			}
 		});
 
-		//Tick毎に呼ばれる処理
+		AutoConfig.getConfigHolder(ModConfig.class).registerLoadListener((holder, newConfig) -> {
+			applyConfig();
+            return null;
+        });
+
+		AutoConfig.getConfigHolder(ModConfig.class).registerSaveListener((holder, newConfig) -> {
+			applyConfig();
+            return null;
+        });
+
+		//Process each client tick
 		ClientTickEvents.START_CLIENT_TICK.register(client -> {
-			//sneak
+			//sneak behavior: toggleSneak Value is synced by Mixin
 			if(toggleSneak){
-				//Sneakキーが押されているとき(isPressed())
 				if(client.options.sneakKey.isPressed()){
 					switch (toggleSneakState){
 						case disabled:
-							//Stateをholdに移行
 							toggleSneakState = toggleState.hold;
 							sneakPressingTick = 0;
-							//Objects.requireNonNull(client.player).setSneaking(true);
 							break;
 						case hold:
 							if(sneakPressingTick < keyHoldTicks){
@@ -124,54 +122,41 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 							}
 							break;
 						case toggle:
-							//stateをunboundに移行
 							toggleSneakState = toggleState.unbound;
-							//Objects.requireNonNull(client.player).setSneaking(false);
 							sneakPressingTick = -1;
 							break;
 						case unbound:
-							//何もしない
 							break;
 
 					}
-				}else{//Sneakキーが押されていないとき
+				}else{ //when sneak key is not pressed
 					switch (toggleSneakState){
 						case disabled:
-							//何もしない
 							break;
 						case unbound:
 							toggleSneakState = toggleState.disabled;
 							break;
 						case hold:
 							if(sneakPressingTick < keyHoldTicks){
-								//Stateをtoggleに移行
 								toggleSneakState = toggleState.toggle;
-								//Objects.requireNonNull(client.player).setSneaking(true);
 								sneakPressingTick = -1;
 							}else{
-								//Stateをdisabledに移行
 								toggleSneakState = toggleState.disabled;
-								//Objects.requireNonNull(client.player).setSneaking(false);
 								sneakPressingTick = -1;
 							}
 							break;
 						case toggle:
-							//Objects.requireNonNull(client.player).setSneaking(true);
 							break;
 					}
 				}
 
 			}
-
 		//LOGGER.info("sneakState: " + toggleSneakState + ", pressingTick: " + sneakPressingTick);
 
-			//sprint
 			if(toggleSprint){
-				//Sprintキーが押されているとき(isPressed())
 				if(client.options.sprintKey.isPressed()){
 					switch (toggleSprintState){
 						case disabled:
-							//Stateをholdに移行
 							toggleSprintState = toggleState.hold;
 							sprintPressingTick = 0;
 							if(client.player != null) client.player.setSprinting(true);
@@ -182,34 +167,27 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 							}
 							break;
 						case toggle:
-							//stateをunboundに移行
 							toggleSprintState = toggleState.unbound;
-							//Objects.requireNonNull(client.player).setSprinting(false);
 							sprintPressingTick = -1;
 							break;
 						case unbound:
-							//何もしない
 							break;
 
 					}
-				}else{//Sprintキーが押されていないとき
+				}else{//when sprint key is not pressed
 					switch (toggleSprintState){
 						case disabled:
-							//何もしない
 							break;
 						case unbound:
 							toggleSprintState = toggleState.disabled;
 							break;
 						case hold:
 							if(sprintPressingTick < keyHoldTicks){
-								//Stateをtoggleに移行
 								toggleSprintState = toggleState.toggle;
 								if(client.player != null) client.player.setSprinting(true);
 								sprintPressingTick = -1;
 							}else{
-								//Stateをdisabledに移行
 								toggleSprintState = toggleState.disabled;
-								//Objects.requireNonNull(client.player).setSprinting(false);
 								sprintPressingTick = -1;
 							}
 							break;
@@ -222,6 +200,26 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 			}
 
 		});
+	}
+
+	//apply config settings to variables
+	private void applyConfig() {
+		config = AutoConfig.getConfigHolder(ModConfig.class).getConfig();
+
+		hPos = config.hPos;
+		vPos = config.vPos;
+		statusDisplay = config.statusDisplay;
+		keyHoldTicks = config.keyHoldTicks;
+		toggleSneak = config.toggleSneak;
+		toggleSprint = config.toggleSprint;
+		if(client.player != null){
+			//Recompute draw position
+			guiDrawer.setDrawPosition(hPos, vPos);
+			if (statusDisplay == displayMode.color_coded) {
+				guiDrawer.forceComputeDrawPos();
+			}
+		}
+
 	}
 
 	private void disableVanillaToggleSettings(){
