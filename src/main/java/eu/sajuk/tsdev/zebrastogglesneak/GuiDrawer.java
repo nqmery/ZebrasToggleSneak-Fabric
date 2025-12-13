@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.text.Text;
 
 import eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak.horizontal;
@@ -40,7 +41,7 @@ public class GuiDrawer {
     public void init(ZebrasToggleSneak modInstance) {
 
         // Register the HUD render callback
-        HudRenderCallback.EVENT.register((DrawContext context, float tickDelta) -> {
+        HudRenderCallback.EVENT.register((DrawContext context, RenderTickCounter tickDelta) -> {
             if (client.player != null) {
                 this.render(context);
                 //ZebrasToggleSneak.LOGGER.info("init hud render callback");
@@ -72,11 +73,11 @@ public class GuiDrawer {
             case color_coded:
                 //sneak
                 context.fill(rectX1, rectSnY1, rectX2, rectSnY2, ZTS.isToggleSneakEnabled()?0xC40000C4 : 0x40C4C4C4);
-                context.drawText(textRenderer, sne, rectX1 + 2, rectSnY1 + 2,(client.player != null &&  client.player.isSneaking())?0x00FFFF00 : 0x00404040, shadow);
+                context.drawText(textRenderer, sne, rectX1 + 2, rectSnY1 + 2,(client.player != null &&  client.player.isSneaking())?0xFFFFFF00 : 0xFF404040, shadow);
                 //sprint
                 context.fill(rectX1, rectSpY1, rectX2, rectSpY2, ZTS.isToggleSprintEnabled()?0xC40000C4 : 0x40C4C4C4);
                 context.drawText(textRenderer, spr, rectX1 + 2, rectSpY1 + 2,
-                        (ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.toggle || ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.hold)?0x00FFFF00 : 0x00404040, shadow);
+                        (ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.toggle || ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.hold)?0xFFFFFF00 : 0xFF404040, shadow);
                 break;
             case text_only:
 

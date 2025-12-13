@@ -222,6 +222,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 
 			}
 			//LOGGER.info("toggleSprint:" + isToggleSprintEnabled() + " / sprintState: " + getToggleSprintState());
+			//LOGGER.info("toggleSneakState: " + toggleSneakState + ", toggleSprintState: " + toggleSprintState);
 		});
 	}
 
