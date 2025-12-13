@@ -74,7 +74,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 		guiDrawer.init(this);
 		registerCallbacks();
 		applyConfig();
-		LOGGER.info("initialized.");
+		LOGGER.info("ZebrasToggleSneak: initialized.");
 
 
 	}
@@ -103,6 +103,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 
 		AutoConfig.getConfigHolder(ModConfig.class).registerSaveListener((holder, newConfig) -> {
 			applyConfig();
+			LOGGER.info("ZebrasToggleSneak: Configuration saved.");
             return null;
         });
 
@@ -226,20 +227,20 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 		GameOptions go = client.options;
 		go.getSneakToggled().setValue(false);
 		go.getSprintToggled().setValue(false);
-		LOGGER.info("Vanilla toggle sneak&sprint settings are disabled.");
+		LOGGER.info("ZebrasToggleSneak: Vanilla toggle sneak&sprint settings are disabled.");
 	}
 
 	public static void changeToggleSneakState(){
 		toggleSneak = !toggleSneak;
 		config.toggleSneak = toggleSneak;
 		AutoConfig.getConfigHolder(ModConfig.class).save();
-		LOGGER.info("Toggle Sneak is " + (toggleSneak ? "enable	d" : "disabled") + ".");
+		//LOGGER.info("Toggle Sneak is " + (toggleSneak ? "enable	d" : "disabled") + ".");
 	}
 	public static void changeToggleSprintState(){
 		toggleSprint = !toggleSprint;
 		config.toggleSprint = toggleSprint;
 		AutoConfig.getConfigHolder(ModConfig.class).save();
-		LOGGER.info("Toggle Sprint is " + (toggleSprint ? "enabled" : "disabled") + ".");
+		//LOGGER.info("Toggle Sprint is " + (toggleSprint ? "enabled" : "disabled") + ".");
 	}
 
 }
