@@ -4,7 +4,8 @@ package eu.sajuk.tsdev.zebrastogglesneak;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 
 import eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak.horizontal;
@@ -40,9 +41,9 @@ public class GuiDrawer {
     public void init(ZebrasToggleSneak modInstance) {
 
         // Register the HUD render callback
-        HudRenderCallback.EVENT.register((DrawContext context, float tickDelta) -> {
+        HudRenderCallback.EVENT.register((MatrixStack matrices, float tickDelta) -> {
             if (client.player != null) {
-                this.render(context);
+                this.render(matrices);
                 //ZebrasToggleSneak.LOGGER.info("init hud render callback");
             }
         });
@@ -59,7 +60,7 @@ public class GuiDrawer {
 
 
 
-    public void render(DrawContext context){
+    public void render(MatrixStack matrices){
 
         textRenderer = client.textRenderer;
 
@@ -71,18 +72,18 @@ public class GuiDrawer {
         switch (ZTS.getStatusDisplay()){
             case color_coded:
                 //sneak
-                context.fill(rectX1, rectSnY1, rectX2, rectSnY2, ZTS.isToggleSneakEnabled()?0xC40000C4 : 0x40C4C4C4);
-                context.drawText(textRenderer, sne, rectX1 + 2, rectSnY1 + 2,(client.player != null &&  client.player.isSneaking())?0x00FFFF00 : 0x00404040, shadow);
+                DrawableHelper.fill(matrices, rectX1, rectSnY1, rectX2, rectSnY2, ZTS.isToggleSneakEnabled()?0xC40000C4 : 0x40C4C4C4);
+                textRenderer.drawWithShadow(matrices, sne, (float)( rectX1 + 2), (float)(rectSnY1 + 2),(client.player != null &&  client.player.isSneaking())?0x00FFFF00 : 0x00404040);
                 //sprint
-                context.fill(rectX1, rectSpY1, rectX2, rectSpY2, ZTS.isToggleSprintEnabled()?0xC40000C4 : 0x40C4C4C4);
-                context.drawText(textRenderer, spr, rectX1 + 2, rectSpY1 + 2,
-                        (ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.toggle || ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.hold)?0x00FFFF00 : 0x00404040, shadow);
+                DrawableHelper.fill(matrices, rectX1, rectSpY1, rectX2, rectSpY2, ZTS.isToggleSprintEnabled()?0xC40000C4 : 0x40C4C4C4);
+                textRenderer.drawWithShadow(matrices, spr,(float)(rectX1 + 2), (float)(rectSpY1 + 2),
+                        (ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.toggle || ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.hold)?0x00FFFF00 : 0x00404040);
                 break;
             case text_only:
 
                 onlyTxt = getDisplayText();
                 computeTextPos(onlyTxt);
-                context.drawText(textRenderer, onlyTxt, rectX1, rectSnY1,0xC0FFFFFF, shadow);
+                textRenderer.drawWithShadow(matrices, onlyTxt, rectX1, rectSnY1,0xC0FFFFFF);
                 break;
             case no_display:
                 //do nothing
