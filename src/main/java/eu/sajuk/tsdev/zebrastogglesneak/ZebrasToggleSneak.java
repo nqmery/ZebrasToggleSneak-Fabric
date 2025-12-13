@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.option.GameOptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,9 +92,14 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 			}
 			//Recompute draw position in DownloadingTerrainScreen
 			if (screen instanceof DownloadingTerrainScreen) {
-				guiDrawer.forceComputeDrawPos();
+				if (statusDisplay == displayMode.color_coded) {
+					guiDrawer.forceComputeDrawPos();
+				}
+			}
+			if (screen instanceof TitleScreen){
 				disableVanillaToggleSettings();
 			}
+
 		});
 
 		AutoConfig.getConfigHolder(ModConfig.class).registerLoadListener((holder, newConfig) -> {
