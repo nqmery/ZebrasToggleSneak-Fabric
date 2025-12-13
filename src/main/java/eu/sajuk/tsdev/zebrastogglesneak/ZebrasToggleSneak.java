@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 
+import java.util.Objects;
+
 public class ZebrasToggleSneak implements ClientModInitializer {
 	public static final String MOD_ID = "zebrastogglesneak";
 
@@ -179,7 +181,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 						case disabled:
 							toggleSprintState = toggleState.hold;
 							sprintPressingTick = 0;
-							if(client.player != null) client.player.setSprinting(true);
+							setSprinting();
 							break;
 						case hold:
 							if(sprintPressingTick < keyHoldTicks){
@@ -204,7 +206,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 						case hold:
 							if(sprintPressingTick < keyHoldTicks){
 								toggleSprintState = toggleState.toggle;
-								if(client.player != null) client.player.setSprinting(true);
+								setSprinting();
 								sprintPressingTick = -1;
 							}else{
 								toggleSprintState = toggleState.disabled;
@@ -212,7 +214,8 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 							}
 							break;
 						case toggle:
-							if(client.player != null) client.player.setSprinting(true);
+							setSprinting();
+
 							break;
 					}
 				}
@@ -220,6 +223,12 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 			}
 
 		});
+	}
+
+	private void setSprinting(){
+		if(client.player != null && client.player.forwardSpeed > 0.f ){
+			client.player.setSprinting(true);
+		}
 	}
 
 	//apply config settings to variables
