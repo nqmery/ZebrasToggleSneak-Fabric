@@ -1,13 +1,9 @@
 package eu.sajuk.tsdev.zebrastogglesneak.mixin;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.KeyboardInput;
-import net.minecraft.client.input.KeyboardInput;
-import net.minecraft.util.PlayerInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.Inject;
 
 import eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak;
 
@@ -35,7 +31,6 @@ public abstract class KeyInputMixin {
             default:
                 return false;
         }
-         // ここで元の値 original を変更して返す
     }
 
 
