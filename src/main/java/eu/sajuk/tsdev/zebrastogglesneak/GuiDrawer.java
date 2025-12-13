@@ -13,7 +13,7 @@ import eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak.vertical;
 public class GuiDrawer {
 
     //variables
-    private static MinecraftClient client;
+    private final MinecraftClient client;
     private TextRenderer textRenderer;
 
 
@@ -30,7 +30,7 @@ public class GuiDrawer {
 
     //constructor
     public GuiDrawer(ZebrasToggleSneak zTS, MinecraftClient clientInstance) {
-        client = clientInstance;
+        this.client = clientInstance;
         this.ZTS = zTS;
         this.hPos = horizontal.left; this.vPos = vertical.bottom;
         sprintTxt = Text.translatable("zebrastogglesneak.display.label.sprint"); // Text.translatable : 1.19 and later
@@ -68,15 +68,15 @@ public class GuiDrawer {
         Text spr = (sprintTxt != null) ? sprintTxt : Text.literal("");
 
 
-        switch (ZTS.statusDisplay){
+        switch (ZTS.getStatusDisplay()){
             case color_coded:
                 //sneak
-                context.fill(rectX1, rectSnY1, rectX2, rectSnY2, ZTS.toggleSneak?0xC40000C4 : 0x40C4C4C4);
+                context.fill(rectX1, rectSnY1, rectX2, rectSnY2, ZTS.isToggleSneakEnabled()?0xC40000C4 : 0x40C4C4C4);
                 context.drawText(textRenderer, sne, rectX1 + 2, rectSnY1 + 2,(client.player != null &&  client.player.isSneaking())?0x00FFFF00 : 0x00404040, shadow);
                 //sprint
-                context.fill(rectX1, rectSpY1, rectX2, rectSpY2, ZTS.toggleSprint?0xC40000C4 : 0x40C4C4C4);
+                context.fill(rectX1, rectSpY1, rectX2, rectSpY2, ZTS.isToggleSprintEnabled()?0xC40000C4 : 0x40C4C4C4);
                 context.drawText(textRenderer, spr, rectX1 + 2, rectSpY1 + 2,
-                        (ZTS.toggleSprintState == ZebrasToggleSneak.toggleState.toggle || ZTS.toggleSprintState == ZebrasToggleSneak.toggleState.hold)?0x00FFFF00 : 0x00404040, shadow);
+                        (ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.toggle || ZTS.getToggleSprintState() == ZebrasToggleSneak.toggleState.hold)?0x00FFFF00 : 0x00404040, shadow);
                 break;
             case text_only:
 
@@ -95,7 +95,7 @@ public class GuiDrawer {
         StringBuilder sb = new StringBuilder();
         sb.append("");
 
-        switch (ZTS.toggleSneakState){
+        switch (ZTS.getToggleSneakState()){
             case hold:
                 sb.append("[Sneaking (Key Held)]");
                 break;
@@ -103,7 +103,11 @@ public class GuiDrawer {
                 sb.append("[Sneaking (Toggled)]");
                 break;
             default:
-                switch (ZTS.toggleSprintState){
+                if(!ZTS.isToggleSneakEnabled() &&client.player != null && client.player.isSneaking()){
+                    sb.append("[Sneaking (Key Held)]");
+                    break;
+                }
+                switch (ZTS.getToggleSprintState()){
                     case hold:
                         sb.append("[Sprinting (Held)]");
                         break;

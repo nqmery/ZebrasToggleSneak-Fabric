@@ -8,8 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak.toggleSneak;
-import static eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak.toggleSneakState;
+import eu.sajuk.tsdev.zebrastogglesneak.ZebrasToggleSneak;
 
 @Mixin(KeyboardInput.class)
 public abstract class KeyInputMixin {
@@ -18,22 +17,26 @@ public abstract class KeyInputMixin {
             at = @At("TAIL")
     )
     public void tick(boolean slowDown, float slowDownFactor, CallbackInfo ci) {
+        ZebrasToggleSneak ZTS = ZebrasToggleSneak.getInstance();
+        if (ZTS == null || !ZTS.isToggleSneakEnabled()) {
+            return;
+        }
+
         MinecraftClient client = MinecraftClient.getInstance();
-        if(toggleSneak) {
-            switch (toggleSneakState) {
-                case hold:
-                    client.player.input.sneaking = true;
-                    break;
-                case toggle:
-                    client.player.input.sneaking = true;
-                    break;
-                case disabled:
-                    client.player.input.sneaking = false;
-                    break;
-                case unbound:
-                    client.player.input.sneaking = false;
-                    break;
-            }
+        if (client.player == null) {
+            return;
+        }
+
+        switch (ZTS.getToggleSneakState()) {
+            case hold:
+            case toggle:
+                client.player.input.sneaking = true;
+                break;
+            case disabled:
+            case unbound:
+            default:
+                client.player.input.sneaking = false;
+                break;
         }
     }
 }

@@ -22,8 +22,13 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 	// It is considered best practice to use your mod id as the logger's name.
 	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-	private static final MinecraftClient client = MinecraftClient.getInstance();
-	private static ModConfig config;
+	private static ZebrasToggleSneak ZTS;
+
+	private final MinecraftClient client;
+	private final GuiDrawer guiDrawer;
+	private final KeyEvents keyEvents;
+	private ModConfig config;
+
 	//enum
 	public enum displayMode{
 		no_display, //nothing is displayed
@@ -48,19 +53,27 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 	}
 
 	//variables
-	public static boolean toggleSneak = true;
-	public static toggleState toggleSneakState = toggleState.disabled;
-	public static boolean toggleSprint = true;
-	public static toggleState toggleSprintState = toggleState.disabled;
-	public int sneakPressingTick = 0;
-	public int sprintPressingTick = 0;
-	public displayMode statusDisplay = displayMode.color_coded;
-	public horizontal hPos = horizontal.left;
-	public vertical vPos = vertical.bottom;
+	private boolean toggleSneak = true;
+	private toggleState toggleSneakState = toggleState.disabled;
+	private boolean toggleSprint = true;
+	private toggleState toggleSprintState = toggleState.disabled;
+	private int sneakPressingTick = 0;
+	private int sprintPressingTick = 0;
+	private displayMode statusDisplay = displayMode.color_coded;
+	private horizontal hPos = horizontal.left;
+	private vertical vPos = vertical.bottom;
+	private int keyHoldTicks = 7;
 
-	public int keyHoldTicks = 7;
+	public ZebrasToggleSneak() {
+		ZTS = this;
+		this.client = MinecraftClient.getInstance();
+		this.guiDrawer = new GuiDrawer(this, client);
+		this.keyEvents = new KeyEvents(this);
+	}
 
-	private final GuiDrawer guiDrawer = new GuiDrawer(this, client);
+	public static ZebrasToggleSneak getInstance() {
+		return ZTS;
+	}
 
 	@Override
 	public void onInitializeClient() {
@@ -71,7 +84,7 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 		AutoConfig.register(ModConfig.class, GsonConfigSerializer::new);
 		config = AutoConfig.getConfigHolder(ModConfig.class).getConfig();
 
-		KeyEvents.register();
+		keyEvents.register();
 		guiDrawer.init(this);
 		registerCallbacks();
 		applyConfig();
@@ -236,17 +249,42 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 		LOGGER.info("ZebrasToggleSneak: Vanilla toggle sneak&sprint settings are disabled.");
 	}
 
-	public static void changeToggleSneakState(){
+	public void changeToggleSneakState(){
 		toggleSneak = !toggleSneak;
 		config.toggleSneak = toggleSneak;
 		AutoConfig.getConfigHolder(ModConfig.class).save();
-		//LOGGER.info("Toggle Sneak is " + (toggleSneak ? "enable	d" : "disabled") + ".");
 	}
-	public static void changeToggleSprintState(){
+	public void changeToggleSprintState(){
 		toggleSprint = !toggleSprint;
 		config.toggleSprint = toggleSprint;
 		AutoConfig.getConfigHolder(ModConfig.class).save();
-		//LOGGER.info("Toggle Sprint is " + (toggleSprint ? "enabled" : "disabled") + ".");
 	}
 
+	public boolean isToggleSneakEnabled() {
+		return toggleSneak;
+	}
+
+	public boolean isToggleSprintEnabled() {
+		return toggleSprint;
+	}
+
+	public toggleState getToggleSneakState() {
+		return toggleSneakState;
+	}
+
+	public toggleState getToggleSprintState() {
+		return toggleSprintState;
+	}
+
+	public displayMode getStatusDisplay() {
+		return statusDisplay;
+	}
+
+	public horizontal getHorizontalPosition() {
+		return hPos;
+	}
+
+	public vertical getVerticalPosition() {
+		return vPos;
+	}
 }

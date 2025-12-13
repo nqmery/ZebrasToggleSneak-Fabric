@@ -7,10 +7,15 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class KeyEvents {
-    private static KeyBinding keyToggleSneak;
-    private static KeyBinding keyToggleSprint;
+    private final ZebrasToggleSneak ZTS;
+    private KeyBinding keyToggleSneak;
+    private KeyBinding keyToggleSprint;
 
-    public static void register() {
+    public KeyEvents(ZebrasToggleSneak instance) {
+        this.ZTS = instance;
+    }
+
+    public void register() {
         keyToggleSneak =KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "zebrastogglesneak.key.toggle.sneak",
                 InputUtil.Type.KEYSYM,
@@ -28,10 +33,10 @@ public class KeyEvents {
         // Register tick event to check key bindings
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (keyToggleSneak.wasPressed()) {
-                ZebrasToggleSneak.changeToggleSneakState();
+                ZTS.changeToggleSneakState();
             }
             if (keyToggleSprint.wasPressed()) {
-                ZebrasToggleSneak.changeToggleSprintState();
+                ZTS.changeToggleSprintState();
             }
         });
     }
