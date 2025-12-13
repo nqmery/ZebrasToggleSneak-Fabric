@@ -261,11 +261,13 @@ public class ZebrasToggleSneak implements ClientModInitializer {
 	public void changeToggleSneakState(){
 		toggleSneak = !toggleSneak;
 		config.toggleSneak = toggleSneak;
+		if(toggleSneak == false)toggleSneakState = toggleState.disabled;
 		AutoConfig.getConfigHolder(ModConfig.class).save();
 	}
 	public void changeToggleSprintState(){
 		toggleSprint = !toggleSprint;
 		config.toggleSprint = toggleSprint;
+		if(toggleSprint == false)toggleSprintState = toggleState.disabled;
 		AutoConfig.getConfigHolder(ModConfig.class).save();
 	}
 
